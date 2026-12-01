@@ -31,3 +31,13 @@ semantic checks, IR generator or runtime was rewritten.
 9. **make play F=file.rhy** runs and plays any program (default `my_song.rhy`).
    **my_song.rhy** (new, in the project root so the test suite ignores it) is a
    commented starter to edit live.
+10. **New instruments `piano` and `pluck`** (engine.c, rhythm.l): a note plus
+    softer overtones, multiplied by an envelope that fades the note out, slowly
+    for piano and quickly for pluck. `piano` and `pluck` are now keywords.
+11. **New instrument `drums`**: low notes play a kick (sine with falling pitch),
+    middle notes a snare (noise plus a tone), high notes a hi-hat (short noise).
+    The noise is computed from the sample position, so it is identical in the
+    interpreter, AOT and JIT.
+12. **New statement `echo N;`** (0 to 100, inside a track): adds three quieter
+    repeats 0.3 seconds apart. Checked at compile time like `volume`.
+    New test `tests/programs/drums_echo.rhy`. Result: 71 passed, 0 failed.

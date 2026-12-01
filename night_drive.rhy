@@ -15,23 +15,26 @@ fn triad(root, is_minor) {
     }
 }
 
-// ---- beat: low "kick" on every beat, high "hat" on the off-beats ----
-track kick {
-    instrument sine;
+// ---- beat: drums play a kick (low note), snare (middle) and hi-hat (high) ----
+// one bar:  kick hat snare hat kick kick snare hat   (half a beat each step)
+let pattern = [C2, C6, D3, C6, C2, C2, D3, C6];
+
+track drums_kit {
+    instrument drums;
     volume 90;
-    repeat 32 times {
-        note C2 for 0.25 beats;
-        rest for 0.75 beats;
+    repeat 8 times {
+        for d in pattern {
+            note d for 0.5 beats;
+        }
     }
 }
 
 track hats {
-    instrument square;
-    volume 12;
-    repeat 32 times {
-        rest for 0.5 beats;
-        note C7 for 0.125 beats;
-        rest for 0.375 beats;
+    instrument drums;
+    volume 30;
+    repeat 64 times {
+        rest for 0.25 beats;
+        note C6 for 0.25 beats;
     }
 }
 
@@ -66,6 +69,7 @@ let hook_len = [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 3, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 3];
 
 track lead {
     instrument pluck;
+    echo 30;
     volume 40;
     for octave in 0..2 {
         for i in 0..len(hook) {
@@ -74,4 +78,4 @@ track lead {
     }
 }
 
-play kick, hats, bass, pads, lead to "night_drive.wav";
+play drums_kit, hats, bass, pads, lead to "night_drive.wav";

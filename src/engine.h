@@ -14,6 +14,7 @@ void eng_begin(int tempo);
 void eng_track(const char *name);           /* starts a track: sine, volume 80 */
 void eng_set_wave(int wave);                /* applies to the track just started */
 void eng_set_volume(int volume);
+void eng_set_echo(int amount);              /* 0 = off, up to 100 */
 /* A note. When simul is 1 the next event starts at the same moment (chords). */
 void eng_note(int midi, double beats, int simul);
 void eng_rest(double beats);

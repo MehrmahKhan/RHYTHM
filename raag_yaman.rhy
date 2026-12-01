@@ -65,6 +65,7 @@ let gat_len  = [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 2,
 
 track sitar {
     instrument pluck;                 // plucked string, like a sitar
+    echo 40;
     volume 50;
     for i in 0..len(alap) {
         note alap[i] for alap_len[i] beats;

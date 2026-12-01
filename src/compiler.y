@@ -46,7 +46,7 @@ extern FILE *yyin;
     SayItem  *sitem;
 }
 
-%token TEMPO TRACK NOTE REST CHORD FOR BEAT REPEAT TIMES PLAY TO INSTRUMENT VOLUME
+%token TEMPO TRACK NOTE REST CHORD FOR BEAT REPEAT TIMES PLAY TO INSTRUMENT VOLUME ECHOKW
 %token FN RETURN LET IF ELSE WHILE IN BY STOP SKIP SAY LIST AND OR NOT DOTDOT
 %token EQ NE LE GE PLUSEQ MINUSEQ STAREQ SLASHEQ
 %token <ival> WAVE
@@ -118,6 +118,8 @@ stmt
         { Stmt *s = st_new(S_WAVE, @1.first_line); s->ival = $2; $$ = s; }
     | VOLUME expr ';'
         { Stmt *s = st_new(S_VOLUME, @1.first_line); s->e1 = $2; $$ = s; }
+    | ECHOKW expr ';'
+        { Stmt *s = st_new(S_ECHO, @1.first_line); s->e1 = $2; $$ = s; }
     | SAY say_list ';'
         { Stmt *s = st_new(S_SAY, @1.first_line); s->say = $2; $$ = s; }
     | if_stmt
@@ -689,6 +691,11 @@ static void gen_stmt(Stmt *s)
         EMIT("  call void @rt_set_volume(double %s, i32 %d)\n", v, s->line);
         break;
     }
+    case S_ECHO: {
+        char *v = gen_expr(s->e1);
+        EMIT("  call void @rt_set_echo(double %s, i32 %d)\n", v, s->line);
+        break;
+    }
     case S_SAY:
         for (SayItem *it = s->say; it; it = it->next) {
             if (it->str) {
@@ -941,6 +948,7 @@ static const char *runtime_decls =
     "declare void @rt_chord(ptr, double, i32)\n"
     "declare void @rt_set_wave(i32, i32)\n"
     "declare void @rt_set_volume(double, i32)\n"
+    "declare void @rt_set_echo(double, i32)\n"
     "declare i32 @rt_play_count(double, i32)\n"
     "declare i32 @rt_loop_count(double, i32)\n"
     "declare void @rt_check_step(double, i32)\n"

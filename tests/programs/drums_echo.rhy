@@ -1,0 +1,22 @@
+// drums and echo must give identical WAV files in the interpreter, AOT and JIT
+tempo 120;
+
+track kit {
+    instrument drums;
+    repeat 2 times {
+        note C2 for 1 beat;      // kick
+        note C6 for 1 beat;      // hi-hat
+        note D3 for 1 beat;      // snare
+        note C6 for 1 beat;
+    }
+}
+
+track lead {
+    instrument piano;
+    echo 50;
+    note C4 for 1 beat;
+    note E4 for 1 beat;
+    note G4 for 2 beats;
+}
+
+play kit, lead;

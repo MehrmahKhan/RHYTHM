@@ -20,6 +20,7 @@ let quick = [0.5, 0.5, 0.5, 1.5];
 
 track keys {
     instrument piano;
+    echo 35;
     volume 80;
     repeat 2 times {
         phrase(opening, open_len);

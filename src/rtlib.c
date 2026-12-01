@@ -165,6 +165,16 @@ void rt_set_volume(double v, int line)
     eng_set_volume((int)v);
 }
 
+void rt_set_echo(double v, int line)
+{
+    char buf[200];
+    const char *msg;
+    need_track(line, "setting the echo");
+    if ((msg = chk_echo(v, buf, sizeof buf)) != NULL)
+        rt_fail(line, "%s", msg);
+    eng_set_echo((int)v);
+}
+
 /* ------------------------------------------------------------------------ */
 /* loops and calls                                                          */
 /* ------------------------------------------------------------------------ */

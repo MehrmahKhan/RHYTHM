@@ -35,6 +35,7 @@ void rt_rest(double beats, int line);
 void rt_chord(List *notes, double beats, int line);
 void rt_set_wave(int wave, int line);
 void rt_set_volume(double v, int line);
+void rt_set_echo(double v, int line);
 
 /* loops and calls */
 int  rt_play_count(double v, int line);

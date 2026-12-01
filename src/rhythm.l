@@ -48,6 +48,7 @@ DIGIT [0-9]
 "to"                       { return TO; }
 "instrument"               { return INSTRUMENT; }
 "volume"                   { return VOLUME; }
+"echo"                     { return ECHOKW; }
 "fn"                       { return FN; }
 "return"                   { return RETURN; }
 "let"                      { return LET; }
@@ -70,6 +71,7 @@ DIGIT [0-9]
 "triangle"                 { yylval.ival = 3; return WAVE; }
 "piano"                    { yylval.ival = 4; return WAVE; }
 "pluck"                    { yylval.ival = 5; return WAVE; }
+"drums"                    { yylval.ival = 6; return WAVE; }
 
 {DIGIT}+("."{DIGIT}+)?     { yylval.num = atof(yytext); return NUMBER; }
 "."{DIGIT}+                { yylval.num = atof(yytext); return NUMBER; }

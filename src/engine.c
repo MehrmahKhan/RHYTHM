@@ -19,6 +19,7 @@ typedef struct {
     char name[64];
     int wave;
     int vol;
+    int echo;           /* 0..100, strength of the repeats */
     EEvent *ev;
     int n, cap;
     double beats;       /* length of the track */
@@ -32,7 +33,7 @@ static char out_base[512] = "rhythm.wav";
 static int play_count = 0;
 static int failed = 0;
 
-static const char *wave_names[6] = { "sine", "square", "saw", "triangle", "piano", "pluck" };
+static const char *wave_names[7] = { "sine", "square", "saw", "triangle", "piano", "pluck", "drums" };
 
 void eng_set_audio(int on) { audio_on = on; }
 
@@ -88,6 +89,33 @@ void eng_set_volume(int volume)
 {
     if (nt > 0)
         trk[nt - 1].vol = volume;
+}
+
+void eng_set_echo(int amount)
+{
+    if (nt > 0)
+        trk[nt - 1].echo = amount;
+}
+
+/* repeatable white noise for drums: the same sample index gives the same value,
+   so the interpreter, the compiled program and the JIT write identical files */
+static double noise(long i)
+{
+    unsigned x = (unsigned)i * 1103515245u + 12345u;
+    x ^= x >> 13; x *= 0x5bd1e995u; x ^= x >> 15;
+    return (x & 0xFFFF) / 32768.0 - 1.0;
+}
+
+/* drums: low notes are a kick, middle notes a snare, high notes a hi-hat */
+static double drum(int midi, double tt, long i)
+{
+    if (midi < 48) {                                   /* kick: falling pitch */
+        double ph = 50.0 * tt + 100.0 * (1.0 - exp(-30.0 * tt)) / 30.0;
+        return sin(2.0 * PI * ph) * exp(-8.0 * tt);
+    }
+    if (midi < 60)                                     /* snare: noise + tone */
+        return 0.6 * noise(i) * exp(-20.0 * tt) + 0.4 * sin(2.0 * PI * 180.0 * tt) * exp(-15.0 * tt);
+    return 0.4 * noise(i) * exp(-60.0 * tt);           /* hi-hat: short noise */
 }
 
 static void add(int midi, double beats, int simul)
@@ -247,7 +275,16 @@ int eng_end(const char *outfile)
                     if (t->wave == 4) env *= exp(-2.5 * tt);
                     if (t->wave == 5) env *= exp(-5.0 * tt);
                     double ph = fmod(freq * tt, 1.0);
-                    mix[start + s] += (float)(osc(t->wave, ph) * env * gain);
+                    double v = (t->wave == 6 ? drum(t->ev[k].midi, tt, start + s)
+                                             : osc(t->wave, ph)) * env * gain;
+                    mix[start + s] += (float)v;
+                    /* echo: three quieter repeats, 0.3 seconds apart */
+                    double fb = t->echo / 100.0 * 0.6;
+                    for (int r = 1; r <= 3 && fb > 0; r++) {
+                        long d = start + s + r * (long)(0.3 * SAMPLE_RATE);
+                        if (d < n)
+                            mix[d] += (float)(v * pow(fb, r));
+                    }
                 }
             }
             if (!t->ev[k].simul)

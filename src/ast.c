@@ -528,6 +528,11 @@ static void check_stmt(Stmt *s)
         need_type(s->e1, T_NUM);
         check_const(s->e1, chk_volume);
         break;
+    case S_ECHO:
+        require_func_context(s, "echo");
+        need_type(s->e1, T_NUM);
+        check_const(s->e1, chk_echo);
+        break;
     case S_SAY:
         for (SayItem *it = s->say; it; it = it->next)
             if (it->e)

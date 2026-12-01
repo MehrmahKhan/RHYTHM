@@ -44,6 +44,15 @@ static inline const char *chk_duration(double v, char *b, size_t n)
     return NULL;
 }
 
+static inline const char *chk_echo(double v, char *b, size_t n)
+{
+    if (v != floor(v) || v < 0 || v > 100) {
+        snprintf(b, n, "invalid echo %g: echo must be a whole number between 0 and 100", v);
+        return b;
+    }
+    return NULL;
+}
+
 static inline const char *chk_volume(double v, char *b, size_t n)
 {
     if (v != floor(v) || v < 0 || v > 100) {

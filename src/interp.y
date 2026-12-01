@@ -35,7 +35,7 @@ extern FILE *yyin;
     SayItem  *sitem;
 }
 
-%token TEMPO TRACK NOTE REST CHORD FOR BEAT REPEAT TIMES PLAY TO INSTRUMENT VOLUME
+%token TEMPO TRACK NOTE REST CHORD FOR BEAT REPEAT TIMES PLAY TO INSTRUMENT VOLUME ECHOKW
 %token FN RETURN LET IF ELSE WHILE IN BY STOP SKIP SAY LIST AND OR NOT DOTDOT
 %token EQ NE LE GE PLUSEQ MINUSEQ STAREQ SLASHEQ
 %token <ival> WAVE
@@ -107,6 +107,8 @@ stmt
         { Stmt *s = st_new(S_WAVE, @1.first_line); s->ival = $2; $$ = s; }
     | VOLUME expr ';'
         { Stmt *s = st_new(S_VOLUME, @1.first_line); s->e1 = $2; $$ = s; }
+    | ECHOKW expr ';'
+        { Stmt *s = st_new(S_ECHO, @1.first_line); s->e1 = $2; $$ = s; }
     | SAY say_list ';'
         { Stmt *s = st_new(S_SAY, @1.first_line); s->say = $2; $$ = s; }
     | if_stmt
@@ -493,6 +495,9 @@ static Flow exec(Stmt *s, Frame *f)
         break;
     case S_VOLUME:
         rt_set_volume(eval(s->e1, f).n, s->line);
+        break;
+    case S_ECHO:
+        rt_set_echo(eval(s->e1, f).n, s->line);
         break;
     case S_SAY:
         for (SayItem *it = s->say; it; it = it->next) {
