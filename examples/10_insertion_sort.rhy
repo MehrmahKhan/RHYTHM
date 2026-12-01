@@ -1,0 +1,41 @@
+// Insertion sort that you can HEAR.
+// The sort runs inside a track, so every time a value is shifted right we
+// play it as a short note, and every time a value lands in its place we play
+// it longer. The recording is the algorithm itself: early passes are short,
+// later passes grow, and the last bar is the sorted scale climbing up.
+tempo 180;
+
+let tune = [G4, C4, E5, A4, D4, B4, F4, C5];
+let comparisons = 0;
+
+fn insertion_sort(list a) {
+    for i in 1..len(a) {
+        let key = a[i];
+        let j = i - 1;
+        while j >= 0 and a[j] > key {
+            comparisons += 1;
+            a[j + 1] = a[j];          // shift the bigger value right
+            note a[j] for 0.25 beats;  // hear the shift
+            j -= 1;
+        }
+        a[j + 1] = key;               // drop the key into its slot
+        note key for 0.5 beats;       // hear it land
+    }
+    return 0;
+}
+
+track sort_live {
+    instrument triangle;
+    insertion_sort(tune);
+    rest for 1 beat;
+    instrument sine;
+    for n in tune {                  // the result, now in order
+        note n for 0.5 beats;
+    }
+    chord [tune[0], tune[2], tune[4]] for 2 beats;
+}
+
+say "before:", tune;
+play sort_live to "insertion_sort.wav";
+say "after: ", tune;
+say "shifts:", comparisons;
