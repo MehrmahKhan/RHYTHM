@@ -1,0 +1,34 @@
+// Jingle Bells (James Lord Pierpont, 1857) -- public domain chorus.
+// Play it with:   make play jingle_bells.rhy
+// The tune is two lists: the notes and how many beats each one lasts.
+tempo 160;
+
+let notes = [E4, E4, E4, E4, E4, E4, E4, G4, C4, D4, E4,
+             F4, F4, F4, F4, F4, E4, E4, E4, E4, E4, D4, D4, E4, D4, G4,
+             E4, E4, E4, E4, E4, E4, E4, G4, C4, D4, E4,
+             F4, F4, F4, F4, F4, E4, E4, E4, E4, G4, G4, F4, D4, C4];
+
+let lengths = [1, 1, 2, 1, 1, 2, 1, 1, 1.5, 0.5, 4,
+               1, 1, 1.5, 0.5, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1, 2, 2,
+               1, 1, 2, 1, 1, 2, 1, 1, 1.5, 0.5, 4,
+               1, 1, 1.5, 0.5, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1, 4];
+
+track melody {
+    instrument square;
+    volume 55;
+    for i in 0..len(notes) {
+        note notes[i] for lengths[i] beats;
+    }
+}
+
+// sleigh-bell style beat: a short high note on every beat
+track bells {
+    instrument triangle;
+    volume 25;
+    repeat 64 times {
+        note C6 for 0.25 beats;
+        rest for 0.75 beats;
+    }
+}
+
+play melody, bells to "jingle_bells.wav";

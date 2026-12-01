@@ -1,0 +1,34 @@
+// Fur Elise (Beethoven, 1810) -- public domain opening theme.
+// Play it with:   make play fur_elise.rhy
+// The famous E - D# - E - D# figure is written once in a function
+// and called twice, so the program also shows functions with list parameters.
+tempo 120;
+
+fn phrase(list ns, list ls) {
+    for i in 0..len(ns) {
+        note ns[i] for ls[i] beats;
+    }
+}
+
+let opening  = [E5, D#5, E5, D#5, E5, B4, D5, C5, A4];
+let open_len = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.5];
+
+let rise1 = [C4, E4, A4, B4];
+let rise2 = [E4, G#4, B4, C5];
+let fall  = [E4, C5, B4, A4];
+let quick = [0.5, 0.5, 0.5, 1.5];
+
+track piano {
+    instrument triangle;
+    volume 80;
+    repeat 2 times {
+        phrase(opening, open_len);
+        phrase(rise1, quick);
+        phrase(rise2, quick);
+        phrase(opening, open_len);
+        phrase(rise1, quick);
+        phrase(fall, quick);
+    }
+}
+
+play piano to "fur_elise.wav";

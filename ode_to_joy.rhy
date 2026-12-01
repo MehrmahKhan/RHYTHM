@@ -1,0 +1,35 @@
+// Ode to Joy (Beethoven, Symphony No. 9) -- public domain melody.
+// Play it with:   make play ode_to_joy.rhy
+// The melody is two lists: the notes and how many beats each one lasts.
+tempo 130;
+
+let notes = [E4, E4, F4, G4, G4, F4, E4, D4, C4, C4, D4, E4, E4, D4, D4,
+             E4, E4, F4, G4, G4, F4, E4, D4, C4, C4, D4, E4, D4, C4, C4,
+             D4, D4, E4, C4, D4, E4, F4, E4, C4, D4, E4, F4, E4, D4, C4, D4, G3,
+             E4, E4, F4, G4, G4, F4, E4, D4, C4, C4, D4, E4, D4, C4, C4];
+
+let lengths = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2,
+             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2,
+             1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1, 2,
+             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2];
+
+track melody {
+    instrument triangle;
+    volume 85;
+    for i in 0..len(notes) {
+        note notes[i] for lengths[i] beats;
+    }
+}
+
+// simple chords underneath, one per bar (4 beats)
+let roots = [C3, G3, C3, G3, C3, G3, C3, G3, G3, G3, G3, G3, C3, G3, C3, G3];
+
+track harmony {
+    instrument sine;
+    volume 35;
+    for r in roots {
+        chord [r, r + 4, r + 7] for 4 beats;
+    }
+}
+
+play melody, harmony to "ode_to_joy.wav";
