@@ -11,6 +11,7 @@ BLD     = build
 BIN     = bin
 
 all: $(BIN)/rhythmi $(BIN)/rhythm_ir $(BIN)/librhythm_rt.a
+	@chmod +x rhythmc tests/run_tests.sh   # zip files can lose the executable bit
 
 $(BLD) $(BIN) $(BLD)/interp $(BLD)/comp:
 	mkdir -p $@
