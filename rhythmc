@@ -6,6 +6,8 @@
 #   ./rhythmc --jit program.rhy [-- program options]
 #                                      runs the IR right away with the LLVM JIT
 #                                      (lli), no executable is written
+#   ./rhythmc --opt program.rhy        also writes name.opt.ll, the IR after
+#                                      LLVM's -O2 passes, to compare with name.ll
 #
 # Steps: rhythm_ir (Flex + Bison) writes LLVM IR, then clang turns the IR into
 # an executable and links the runtime library. If clang is not installed it
@@ -17,17 +19,19 @@ IR="$HERE/bin/rhythm_ir"
 RT="$HERE/bin/librhythm_rt.a"
 
 usage() {
-    echo "usage: $0 [--jit] program.rhy [-o executable] [-- program options]"
+    echo "usage: $0 [--jit] [--opt] program.rhy [-o executable] [-- program options]"
     exit "${1:-2}"
 }
 
 SRC=""
 OUT=""
 JIT=0
+OPT=0
 while [ $# -gt 0 ]; do
     case "$1" in
         -o) [ $# -ge 2 ] || usage; OUT="$2"; shift 2 ;;
         --jit) JIT=1; shift ;;
+        --opt) OPT=1; shift ;;
         --) shift; break ;;
         -h) usage 0 ;;
         -*) echo "unknown option $1"; usage ;;
@@ -49,6 +53,11 @@ fi
 LL="$OUT.ll"
 
 "$IR" "$SRC" -o "$LL"
+
+if [ "$OPT" = 1 ]; then
+    opt -O2 -S "$LL" -o "$OUT.opt.ll"
+    echo "optimised IR in $OUT.opt.ll ($(grep -c . "$LL") lines before, $(grep -c . "$OUT.opt.ll") after)" >&2
+fi
 
 # JIT: lli compiles the IR to machine code in memory and runs it at once.
 # The runtime library is handed to it as an archive, and anything after "--"
