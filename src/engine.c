@@ -32,7 +32,7 @@ static char out_base[512] = "rhythm.wav";
 static int play_count = 0;
 static int failed = 0;
 
-static const char *wave_names[4] = { "sine", "square", "saw", "triangle" };
+static const char *wave_names[6] = { "sine", "square", "saw", "triangle", "piano", "pluck" };
 
 void eng_set_audio(int on) { audio_on = on; }
 
@@ -121,6 +121,13 @@ static double osc(int wave, double ph)
     case 1:  return ph < 0.5 ? 0.6 : -0.6;              /* square */
     case 2:  return (2.0 * ph - 1.0) * 0.7;             /* saw */
     case 3:  return 1.0 - 4.0 * fabs(ph - 0.5);         /* triangle */
+    case 4:  return 0.6 * sin(2.0 * PI * ph)            /* piano: a sine plus  */
+                  + 0.25 * sin(4.0 * PI * ph)           /* softer overtones,   */
+                  + 0.1 * sin(6.0 * PI * ph);           /* faded out below     */
+    case 5:  return 0.5 * sin(2.0 * PI * ph)            /* pluck: brighter, for */
+                  + 0.3 * sin(4.0 * PI * ph)            /* guitar or sitar,     */
+                  + 0.2 * sin(6.0 * PI * ph)            /* fades out faster     */
+                  + 0.12 * sin(8.0 * PI * ph);
     default: return sin(2.0 * PI * ph);                 /* sine */
     }
 }
@@ -236,6 +243,9 @@ int eng_end(const char *outfile)
                     if (rel > 0 && tt > dur - rel)
                         env = (dur - tt) / rel;
                     if (env < 0) env = 0;
+                    /* piano and pluck: the note is struck, then dies away */
+                    if (t->wave == 4) env *= exp(-2.5 * tt);
+                    if (t->wave == 5) env *= exp(-5.0 * tt);
                     double ph = fmod(freq * tt, 1.0);
                     mix[start + s] += (float)(osc(t->wave, ph) * env * gain);
                 }

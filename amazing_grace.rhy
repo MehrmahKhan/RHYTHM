@@ -24,7 +24,7 @@ let lengths = [1,
 let bars = [C3, C3, F3, C3, C3, C3, G3, G3, C3, C3, F3, C3, C3, G3, C3];
 
 track voice {
-    instrument triangle;
+    instrument piano;
     volume 75;
     for i in 0..len(tune) {
         note tune[i] for lengths[i] beats;

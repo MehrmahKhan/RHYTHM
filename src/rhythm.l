@@ -68,6 +68,8 @@ DIGIT [0-9]
 "square"                   { yylval.ival = 1; return WAVE; }
 "saw"                      { yylval.ival = 2; return WAVE; }
 "triangle"                 { yylval.ival = 3; return WAVE; }
+"piano"                    { yylval.ival = 4; return WAVE; }
+"pluck"                    { yylval.ival = 5; return WAVE; }
 
 {DIGIT}+("."{DIGIT}+)?     { yylval.num = atof(yytext); return NUMBER; }
 "."{DIGIT}+                { yylval.num = atof(yytext); return NUMBER; }

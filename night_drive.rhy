@@ -65,7 +65,7 @@ let hook     = [E5, E5, D5, C5, E5, G5, A5, G5, E5, D5, C5, D5, E5, C5, A4, C5];
 let hook_len = [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 3, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 3];
 
 track lead {
-    instrument square;
+    instrument pluck;
     volume 40;
     for octave in 0..2 {
         for i in 0..len(hook) {

@@ -42,7 +42,7 @@ fn stroke(kind) {
 }
 
 track tabla {
-    instrument triangle;
+    instrument pluck;
     volume 55;
     rest for 16 beats;                // tabla waits during the alap
     repeat 2 times {
@@ -64,7 +64,7 @@ let gat_len  = [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 2,
                 0.5, 0.5, 1, 2, 0.5, 0.5, 1, 0.5, 0.5];
 
 track sitar {
-    instrument saw;                   // bright and buzzy, the closest to a sitar
+    instrument pluck;                 // plucked string, like a sitar
     volume 50;
     for i in 0..len(alap) {
         note alap[i] for alap_len[i] beats;

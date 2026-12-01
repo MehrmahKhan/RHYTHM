@@ -18,8 +18,8 @@ let rise2 = [E4, G#4, B4, C5];
 let fall  = [E4, C5, B4, A4];
 let quick = [0.5, 0.5, 0.5, 1.5];
 
-track piano {
-    instrument triangle;
+track keys {
+    instrument piano;
     volume 80;
     repeat 2 times {
         phrase(opening, open_len);
@@ -31,4 +31,4 @@ track piano {
     }
 }
 
-play piano to "fur_elise.wav";
+play keys to "fur_elise.wav";
