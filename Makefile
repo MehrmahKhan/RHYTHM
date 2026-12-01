@@ -60,4 +60,16 @@ test: all
 clean:
 	rm -rf $(BLD) $(BIN) tests/out examples/*.ll
 
-.PHONY: all test clean
+# ---- one-word demos: run an example with the JIT and play it (WSL) ----------
+hello:     all ; ./rhythmc --play --jit examples/01_hello.rhy
+arpeggio:  all ; ./rhythmc --play --jit examples/02_arpeggio.rhy
+twinkle:   all ; ./rhythmc --play --jit examples/03_twinkle.rhy
+fib:       all ; ./rhythmc --play --jit examples/04_fibonacci.rhy
+bubble:    all ; ./rhythmc --play --jit examples/05_sorting.rhy
+euclid:    all ; ./rhythmc --play --jit examples/06_euclid_rhythm.rhy
+primes:    all ; ./rhythmc --play --jit examples/07_primes.rhy
+walk:      all ; ./rhythmc --play --jit examples/08_random_walk.rhy
+insertion: all ; ./rhythmc --play --jit examples/10_insertion_sort.rhy
+merge:     all ; ./rhythmc --play --jit examples/11_merge_sort.rhy
+
+.PHONY: all test clean hello arpeggio twinkle fib bubble euclid primes walk insertion merge
