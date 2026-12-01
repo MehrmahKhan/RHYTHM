@@ -72,4 +72,8 @@ walk:      all ; ./rhythmc --play --jit examples/08_random_walk.rhy
 insertion: all ; ./rhythmc --play --jit examples/10_insertion_sort.rhy
 merge:     all ; ./rhythmc --play --jit examples/11_merge_sort.rhy
 
-.PHONY: all test clean hello arpeggio twinkle fib bubble euclid primes walk insertion merge
+# any file:  make play F=my_song.rhy
+F ?= my_song.rhy
+play:      all ; ./rhythmc --play --jit $(F)
+
+.PHONY: all test clean hello arpeggio twinkle fib bubble euclid primes walk insertion merge play

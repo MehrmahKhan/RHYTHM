@@ -1,0 +1,30 @@
+// my_song.rhy  --  a starter file to edit live.
+// Play it with:   make play F=my_song.rhy
+//
+// Quick reference
+//   notes:        C4  D4  E4  F#4  Bb3   (letter, optional # or b, octave)
+//   notes are numbers, so C4 + 7 is G4 and C4 + 12 is C5
+//   note X for 1 beat;      rest for 1 beat;      chord [C4, E4, G4] for 2 beats;
+//   instrument sine | square | saw | triangle;     volume 0..100;
+//   repeat 4 times { ... }    for n in list { ... }    for i in 0..8 { ... }
+
+tempo 120;
+
+let melody = [C4, D4, E4, F4, G4, A4, B4, C5];
+
+track lead {
+    instrument triangle;
+    for n in melody {
+        note n for 0.5 beats;
+    }
+    note C5 for 2 beats;
+}
+
+track pad {
+    instrument sine;
+    volume 40;
+    chord [C3, E3, G3] for 2 beats;
+    chord [F3, A3, C4] for 2 beats;
+}
+
+play lead, pad to "my_song.wav";
