@@ -8,9 +8,9 @@ Authors: Esha Irfan (23L 0836) and Mehrmah Khan (23L 0623)
 There are two phases that share one grammar:
 
 * **Phase 1, interpreter** (`bin/rhythmi`): Flex and Bison parse the program, and C code in `src/interp.y` runs it directly.
-* **Phase 2, compiler** (`rhythmc`): the Bison actions in `src/compiler.y` emit LLVM IR, and clang turns that into a native executable.
+* **Phase 2, compiler** (`rhythmc`): the Bison actions in `src/compiler.y` emit LLVM IR. The IR can be compiled ahead of time (AOT) by clang into a native executable, or run just in time (JIT) by LLVM's `lli`.
 
-Both produce the same printed output and the same WAV files. The test suite checks this byte for byte.
+The interpreter, the AOT executable and the JIT run all produce the same printed output and the same WAV files. The test suite checks this byte for byte.
 
 ## Install (Ubuntu or WSL)
 
@@ -22,7 +22,7 @@ LLVM 15 or newer is needed (the IR uses opaque pointers). It was tested with LLV
 ## Build and test
 
     make          # builds bin/rhythmi, bin/rhythm_ir and bin/librhythm_rt.a
-    make test     # runs every example and test against both phases
+    make test     # runs every example in the interpreter, as a native executable and through the JIT
 
 ## Run
 
@@ -34,6 +34,15 @@ Compiler (makes a native executable and keeps the `.ll` file):
 
     ./rhythmc examples/02_arpeggio.rhy -o song
     ./song -o song.wav
+
+JIT (the same IR, compiled to machine code in memory and run at once, no executable written):
+
+    ./rhythmc --jit examples/11_merge_sort.rhy
+    ./rhythmc --jit examples/02_arpeggio.rhy -- -o song.wav     # options after -- go to the program
+
+See what LLVM's optimiser does to the IR (writes `name.opt.ll` next to `name.ll`):
+
+    ./rhythmc --opt examples/11_merge_sort.rhy
 
 Open the `.wav` in any audio player. In WSL you can copy it to Windows, for example
 `cp song.wav /mnt/c/Users/YOURNAME/Desktop/`.
@@ -98,6 +107,8 @@ Things only known while running (list index, division by zero) stop the program 
 | `07_primes.rhy` | sieve of Eratosthenes |
 | `08_random_walk.rhy` | seeded random melody |
 | `09_language_tour.rhy` | every language feature, printed with `say` |
+| `10_insertion_sort.rhy` | insertion sort that plays every shift while it sorts, so you hear the algorithm |
+| `11_merge_sort.rhy` | recursive merge sort that plays every merged run, quieter for deeper recursion |
 
 ## Files
 
