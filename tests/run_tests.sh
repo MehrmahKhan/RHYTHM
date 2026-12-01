@@ -22,7 +22,7 @@ pass=0; fail=0
 ok()  { echo "  ok    $1"; pass=$((pass+1)); }
 bad() { echo "  FAIL  $1"; fail=$((fail+1)); }
 
-echo "== examples: interpreter against compiled program"
+echo "== examples: interpreter, compiled program (AOT) and JIT must agree"
 for src in examples/*.rhy tests/programs/*.rhy; do
     name="$(basename "$src" .rhy)"
     mkdir -p "$OUT/$name/interp" "$OUT/$name/comp"
@@ -45,8 +45,18 @@ for src in examples/*.rhy tests/programs/*.rhy; do
         g="$OUT/$name/comp/$(basename "$f")"
         cmp -s "$f" "$g" || same=0
     done
+    # third way to run it: the same IR through the LLVM JIT (lli)
+    mkdir -p "$OUT/$name/jit"
+    ( cd "$OUT/$name/jit" && "$HERE/rhythmc" --jit "$HERE/$src" -o prog -- -o out.wav > stdout.txt 2> stderr.txt ); r3=$?
+    if [ $r3 -ne 0 ] || ! cmp -s "$OUT/$name/interp/stdout.txt" "$OUT/$name/jit/stdout.txt"; then
+        bad "$name (JIT run differs, see tests/out/$name/jit)"; continue
+    fi
+    for f in "$OUT/$name/interp/"*.wav; do
+        [ -e "$f" ] || continue
+        cmp -s "$f" "$OUT/$name/jit/$(basename "$f")" || same=0
+    done
     nwav=$(ls "$OUT/$name/interp/"*.wav 2>/dev/null | wc -l)
-    if [ "$same" = 1 ]; then ok "$name ($nwav wav file(s), output identical)"; else bad "$name (wav files differ)"; fi
+    if [ "$same" = 1 ]; then ok "$name ($nwav wav file(s), identical in interpreter, AOT and JIT)"; else bad "$name (wav files differ)"; fi
 done
 
 echo "== errors: both phases must reject the program with the right message"
