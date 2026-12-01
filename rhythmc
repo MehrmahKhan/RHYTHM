@@ -8,6 +8,10 @@
 #                                      (lli), no executable is written
 #   ./rhythmc --opt program.rhy        also writes name.opt.ll, the IR after
 #                                      LLVM's -O2 passes, to compare with name.ll
+#   ./rhythmc --play [--jit] program.rhy
+#                                      runs the program, then plays every .wav
+#                                      it wrote through the Windows speakers
+#                                      (WSL only, uses powershell.exe)
 #
 # Steps: rhythm_ir (Flex + Bison) writes LLVM IR, then clang turns the IR into
 # an executable and links the runtime library. If clang is not installed it
@@ -19,7 +23,7 @@ IR="$HERE/bin/rhythm_ir"
 RT="$HERE/bin/librhythm_rt.a"
 
 usage() {
-    echo "usage: $0 [--jit] [--opt] program.rhy [-o executable] [-- program options]"
+    echo "usage: $0 [--jit] [--opt] [--play] program.rhy [-o executable] [-- program options]"
     exit "${1:-2}"
 }
 
@@ -27,11 +31,13 @@ SRC=""
 OUT=""
 JIT=0
 OPT=0
+PLAY=0
 while [ $# -gt 0 ]; do
     case "$1" in
         -o) [ $# -ge 2 ] || usage; OUT="$2"; shift 2 ;;
         --jit) JIT=1; shift ;;
         --opt) OPT=1; shift ;;
+        --play) PLAY=1; shift ;;
         --) shift; break ;;
         -h) usage 0 ;;
         -*) echo "unknown option $1"; usage ;;
@@ -62,8 +68,27 @@ fi
 # JIT: lli compiles the IR to machine code in memory and runs it at once.
 # The runtime library is handed to it as an archive, and anything after "--"
 # is passed to the program (for example -o song.wav).
+# --play: remember the time, run the program, then play each .wav it wrote
+# in this folder through Windows (WSL can reach powershell.exe directly).
+play_new_wavs() {
+    for w in $(find . -maxdepth 1 -name '*.wav' -newer "$STAMP" | sort); do
+        echo "playing $w ..."
+        powershell.exe -NoProfile -Command "(New-Object Media.SoundPlayer '$(wslpath -w "$w")').PlaySync()"
+    done
+    rm -f "$STAMP"
+}
+if [ "$PLAY" = 1 ]; then
+    command -v powershell.exe >/dev/null 2>&1 || { echo "$0: --play needs WSL (powershell.exe not found)"; exit 2; }
+    STAMP="$(mktemp)"
+fi
+
 if [ "$JIT" = 1 ]; then
     command -v lli >/dev/null 2>&1 || { echo "$0: lli (the LLVM JIT) was not found, please install llvm"; exit 2; }
+    if [ "$PLAY" = 1 ]; then
+        lli --extra-archive="$RT" "$LL" "$@"
+        play_new_wavs
+        exit 0
+    fi
     exec lli --extra-archive="$RT" "$LL" "$@"
 fi
 
@@ -80,3 +105,8 @@ else
 fi
 
 echo "compiled $SRC -> $OUT (LLVM IR kept in $LL)"
+
+if [ "$PLAY" = 1 ]; then
+    case "$OUT" in */*) "$OUT" "$@" ;; *) "./$OUT" "$@" ;; esac
+    play_new_wavs
+fi
