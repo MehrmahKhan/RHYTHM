@@ -72,7 +72,15 @@ walk:      all ; ./rhythmc --play --jit examples/08_random_walk.rhy
 insertion: all ; ./rhythmc --play --jit examples/10_insertion_sort.rhy
 merge:     all ; ./rhythmc --play --jit examples/11_merge_sort.rhy
 
-# any file:  make play F=my_song.rhy
+# any file:  make play song.rhy   (or make play F=song.rhy; plain make play uses my_song.rhy)
+ifeq (play,$(firstword $(MAKECMDGOALS)))
+  PLAYFILE := $(word 2,$(MAKECMDGOALS))
+  ifneq ($(PLAYFILE),)
+    F := $(PLAYFILE)
+    .PHONY: $(PLAYFILE)
+    $(PLAYFILE): ; @:
+  endif
+endif
 F ?= my_song.rhy
 play:      all ; ./rhythmc --play --jit $(F)
 
