@@ -70,10 +70,14 @@ fi
 # is passed to the program (for example -o song.wav).
 # --play: remember the time, run the program, then play each .wav it wrote
 # in this folder through Windows (WSL can reach powershell.exe directly).
+# Windows cannot play straight from the WSL disk, so each file is first
+# copied to the Windows temp folder.
 play_new_wavs() {
+    WTMP="$(wslpath "$(powershell.exe -NoProfile -Command '[IO.Path]::GetTempPath()' | tr -d '\r')")"
     for w in $(find . -maxdepth 1 -name '*.wav' -newer "$STAMP" | sort); do
         echo "playing $w ..."
-        powershell.exe -NoProfile -Command "(New-Object Media.SoundPlayer '$(wslpath -w "$w")').PlaySync()"
+        cp "$w" "$WTMP/rhythm_play.wav"
+        powershell.exe -NoProfile -Command "(New-Object Media.SoundPlayer '$(wslpath -w "$WTMP/rhythm_play.wav")').PlaySync()"
     done
     rm -f "$STAMP"
 }
