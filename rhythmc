@@ -71,15 +71,21 @@ fi
 # --play: remember the time, run the program, then play each .wav it wrote
 # in this folder through Windows (WSL can reach powershell.exe directly).
 # Windows cannot play straight from the WSL disk, so each file is first
-# copied to the Windows temp folder.
+# copied to the Windows temp folder. Ctrl+C does not reach a Windows
+# program, so the player prints its Windows process id first and the
+# Ctrl+C handler stops it with taskkill.
 play_new_wavs() {
     WTMP="$(wslpath "$(powershell.exe -NoProfile -Command '[IO.Path]::GetTempPath()' | tr -d '\r')")"
+    PIDF="$(mktemp)"
+    trap 'taskkill.exe /F /PID "$(head -1 "$PIDF" | tr -d "\r")" >/dev/null 2>&1; echo; echo "stopped"; rm -f "$PIDF" "$STAMP"; exit 130' INT TERM
     for w in $(find . -maxdepth 1 -name '*.wav' -newer "$STAMP" | sort); do
-        echo "playing $w ..."
+        echo "playing $w ...   (Ctrl+C to stop)"
         cp "$w" "$WTMP/rhythm_play.wav"
-        powershell.exe -NoProfile -Command "(New-Object Media.SoundPlayer '$(wslpath -w "$WTMP/rhythm_play.wav")').PlaySync()"
+        powershell.exe -NoProfile -Command "\$PID; (New-Object Media.SoundPlayer '$(wslpath -w "$WTMP/rhythm_play.wav")').PlaySync()" > "$PIDF" &
+        wait $!
     done
-    rm -f "$STAMP"
+    trap - INT TERM
+    rm -f "$STAMP" "$PIDF"
 }
 if [ "$PLAY" = 1 ]; then
     command -v powershell.exe >/dev/null 2>&1 || { echo "$0: --play needs WSL (powershell.exe not found)"; exit 2; }

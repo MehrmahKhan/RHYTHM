@@ -1,0 +1,80 @@
+// Raag Yaman  --  an original Indian classical style piece written in RHYTHM.
+// Play it with:   make play raag_yaman.rhy
+//
+// Raag Yaman uses Sa Re Ga Ma(tivra) Pa Dha Ni = C D E F# G A B.
+// Three tracks, like a real performance:
+//   tanpura : the drone, Pa Sa Sa Sa repeated the whole time
+//   tabla   : teentaal, the 16-beat cycle  dha dhin dhin dha | dha dhin dhin dha |
+//                                          dha tin tin ta    | ta dhin dhin dha
+//   sitar   : a slow alap (free opening), then a faster gat played twice,
+//             the second time an octave higher
+tempo 100;
+
+// ---------------------------------------------------------------- tanpura
+track tanpura {
+    instrument sine;
+    volume 35;
+    repeat 13 times {
+        note G2 for 1 beat;   // Pa
+        note C3 for 1 beat;   // Sa
+        note C3 for 1 beat;   // Sa
+        note C2 for 1 beat;   // low Sa
+    }
+}
+
+// ---------------------------------------------------------------- tabla
+// 1 = dha (deep, low + high), 2 = dhin, 3 = tin / ta (light, high only)
+let teentaal = [1, 2, 2, 1,  1, 2, 2, 1,  1, 3, 3, 3,  3, 2, 2, 1];
+
+fn stroke(kind) {
+    if kind == 1 {
+        chord [C2, C4] for 0.25 beats;
+        rest for 0.75 beats;
+    } else {
+        if kind == 2 {
+            chord [G2, G4] for 0.25 beats;
+            rest for 0.75 beats;
+        } else {
+            note C5 for 0.25 beats;
+            rest for 0.75 beats;
+        }
+    }
+}
+
+track tabla {
+    instrument triangle;
+    volume 55;
+    rest for 16 beats;                // tabla waits during the alap
+    repeat 2 times {
+        for s in teentaal {
+            stroke(s);
+        }
+    }
+    stroke(1);                        // final "sam" on the last Sa
+    rest for 3 beats;
+}
+
+// ---------------------------------------------------------------- sitar
+let alap     = [C4, D4, E4, F#4, E4, D4, C4, B3, A3, B3, C4];
+let alap_len = [2,  1,  2,  1,   1,  1,  2,  1,  1,  2,  2];
+
+let gat      = [E4, F#4, G4, F#4, E4, D4, E4, D4, C4, B3, D4, C4,
+                G4, A4, B4, C5, B4, A4, G4, F#4, E4];
+let gat_len  = [0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 2,
+                0.5, 0.5, 1, 2, 0.5, 0.5, 1, 0.5, 0.5];
+
+track sitar {
+    instrument saw;                   // bright and buzzy, the closest to a sitar
+    volume 50;
+    for i in 0..len(alap) {
+        note alap[i] for alap_len[i] beats;
+    }
+    for octave in 0..2 {
+        for i in 0..len(gat) {
+            note gat[i] + octave * 12 for gat_len[i] beats;
+        }
+    }
+    note C4 for 4 beats;              // end on Sa
+}
+
+play tanpura, tabla, sitar to "raag_yaman.wav";

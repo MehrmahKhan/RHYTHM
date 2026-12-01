@@ -1,0 +1,77 @@
+// Night Drive  --  an original upbeat pop/EDM track written in RHYTHM.
+// Play it with:   make play night_drive.rhy
+// Four tracks play together: a beat, a bass line, chords and a lead melody.
+// The chord progression (Am - F - C - G) is a list, and every track loops over it.
+tempo 124;
+
+let roots = [A2, F2, C3, G2];            // one root per bar
+let minor = [1, 0, 0, 0];                // 1 = minor chord, 0 = major
+
+fn triad(root, is_minor) {
+    if is_minor {
+        chord [root + 12, root + 15, root + 19] for 4 beats;
+    } else {
+        chord [root + 12, root + 16, root + 19] for 4 beats;
+    }
+}
+
+// ---- beat: low "kick" on every beat, high "hat" on the off-beats ----
+track kick {
+    instrument sine;
+    volume 90;
+    repeat 32 times {
+        note C2 for 0.25 beats;
+        rest for 0.75 beats;
+    }
+}
+
+track hats {
+    instrument square;
+    volume 12;
+    repeat 32 times {
+        rest for 0.5 beats;
+        note C7 for 0.125 beats;
+        rest for 0.375 beats;
+    }
+}
+
+// ---- bass: bouncing octaves on each chord root ----
+track bass {
+    instrument saw;
+    volume 45;
+    repeat 2 times {
+        for r in roots {
+            repeat 4 times {
+                note r for 0.5 beats;
+                note r + 12 for 0.5 beats;
+            }
+        }
+    }
+}
+
+// ---- chords: one per bar, quiet underneath ----
+track pads {
+    instrument triangle;
+    volume 30;
+    repeat 2 times {
+        for i in 0..4 {
+            triad(roots[i], minor[i]);
+        }
+    }
+}
+
+// ---- lead: a hook played twice, the second time an octave higher ----
+let hook     = [E5, E5, D5, C5, E5, G5, A5, G5, E5, D5, C5, D5, E5, C5, A4, C5];
+let hook_len = [0.5, 0.5, 0.5, 0.5, 1, 1, 1, 3, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 3];
+
+track lead {
+    instrument square;
+    volume 40;
+    for octave in 0..2 {
+        for i in 0..len(hook) {
+            note hook[i] + octave * 12 for hook_len[i] beats;
+        }
+    }
+}
+
+play kick, hats, bass, pads, lead to "night_drive.wav";

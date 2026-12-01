@@ -1,0 +1,43 @@
+// Amazing Grace -- words by John Newton (1779), tune "New Britain" (1835).
+// Both are public domain.  Play it with:   make play amazing_grace.rhy
+// A slow, peaceful arrangement in 3/4: soft melody over gentle held chords.
+tempo 76;
+
+say "Amazing grace, how sweet the sound,";
+say "That saved a wretch like me.";
+say "I once was lost, but now am found,";
+say "Was blind, but now I see.";
+
+let tune = [G3,
+            C4, E4, C4,  E4, D4,  C4, A3,  G3, G3,
+            C4, E4, C4,  E4, D4,  G4,      G4, E4,
+            G4, E4, C4,  E4, D4,  C4, A3,  G3, G3,
+            C4, E4, C4,  E4, D4,  C4];
+
+let lengths = [1,
+               2, 0.5, 0.5,  2, 1,  2, 1,  2, 1,
+               2, 0.5, 0.5,  2, 1,  3,     2, 1,
+               2, 0.5, 0.5,  2, 1,  2, 1,  2, 1,
+               2, 0.5, 0.5,  2, 1,  3];
+
+// one chord per bar of 3 beats
+let bars = [C3, C3, F3, C3, C3, C3, G3, G3, C3, C3, F3, C3, C3, G3, C3];
+
+track voice {
+    instrument triangle;
+    volume 75;
+    for i in 0..len(tune) {
+        note tune[i] for lengths[i] beats;
+    }
+}
+
+track organ {
+    instrument sine;
+    volume 30;
+    rest for 1 beat;                       // wait for the pick-up note
+    for r in bars {
+        chord [r, r + 4, r + 7] for 3 beats;
+    }
+}
+
+play voice, organ to "amazing_grace.wav";

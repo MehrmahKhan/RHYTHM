@@ -1,0 +1,30 @@
+// In the Hall of the Mountain King (Edvard Grieg, 1875; public domain).
+// Play it with:   make play mountain_king.rhy
+// The same phrase repeats while the tempo climbs, so this shows a loop
+// that changes `tempo` as it goes: it gets faster and faster.
+let phrase = [B3, C#4, D4, E4, F#4, D4, F#4,
+              F4, C#4, F4,
+              E4, C4, E4,
+              B3, C#4, D4, E4, F#4, D4, F#4, B4,
+              A4, F#4, D4, F#4, A4];
+let lengths = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1,
+               0.5, 0.5, 1,
+               0.5, 0.5, 1,
+               0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+               0.5, 0.5, 0.5, 0.5, 2];
+
+track creep {
+    instrument square;
+    volume 50;
+    for i in 0..len(phrase) {
+        note phrase[i] for lengths[i] beats;
+    }
+}
+
+let speed = 90;
+repeat 5 times {
+    tempo speed;
+    say "tempo", speed;
+    play creep;
+    speed += 30;
+}

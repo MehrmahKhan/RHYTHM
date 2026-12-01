@@ -1,0 +1,39 @@
+// Happy Birthday (Hill sisters, 1893; public domain).
+// Play it with:   make play happy_birthday.rhy
+tempo 110;
+
+say "Happy birthday to you!";
+
+let tune = [G4, G4, A4, G4, C5, B4,
+            G4, G4, A4, G4, D5, C5,
+            G4, G4, G5, E5, C5, B4, A4,
+            F5, F5, E5, C5, D5, C5];
+
+let lengths = [0.75, 0.25, 1, 1, 1, 2,
+               0.75, 0.25, 1, 1, 1, 2,
+               0.75, 0.25, 1, 1, 1, 1, 2,
+               0.75, 0.25, 1, 1, 1, 3];
+
+track melody {
+    instrument triangle;
+    volume 85;
+    rest for 1 beat;                 // starts on the 3rd beat in 3/4
+    for i in 0..len(tune) {
+        note tune[i] for lengths[i] beats;
+    }
+}
+
+// oom-pah-pah accompaniment, one chord per bar of 3 beats
+let roots = [C3, G3, G3, C3, C3, F3, C3, G3, C3];
+
+track piano {
+    instrument sine;
+    volume 35;
+    for r in roots {
+        note r for 1 beat;
+        chord [r + 12, r + 16, r + 19] for 1 beat;
+        chord [r + 12, r + 16, r + 19] for 1 beat;
+    }
+}
+
+play melody, piano to "happy_birthday.wav";
