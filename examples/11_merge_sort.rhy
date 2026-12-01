@@ -1,0 +1,65 @@
+// Merge sort that you can HEAR.
+// Classic top down merge sort with a helper list. Every value written back
+// during a merge is played, so you hear small sorted runs first and then
+// longer and longer runs, until the final merge plays the whole sorted tune.
+// The recursion depth decides the instrument volume, so deeper calls are quieter.
+tempo 200;
+
+let tune = [E5, C4, A4, G4, D5, B4, F4, C5, D4, A5, E4, G5];
+let tmp = zeros(len(tune));
+
+fn merge(list a, lo, mid, hi) {
+    let i = lo;
+    let j = mid;
+    let k = lo;
+    while i < mid and j < hi {
+        if a[i] <= a[j] {
+            tmp[k] = a[i];
+            i += 1;
+        } else {
+            tmp[k] = a[j];
+            j += 1;
+        }
+        k += 1;
+    }
+    while i < mid {
+        tmp[k] = a[i];
+        i += 1;
+        k += 1;
+    }
+    while j < hi {
+        tmp[k] = a[j];
+        j += 1;
+        k += 1;
+    }
+    for p in lo..hi {                 // copy back and play the merged run
+        a[p] = tmp[p];
+        note a[p] for 0.25 beats;
+    }
+    rest for 0.25 beats;
+    return 0;
+}
+
+fn merge_sort(list a, lo, hi, depth) {
+    if hi - lo < 2 {
+        return 0;                     // one element is already sorted
+    }
+    let mid = floor((lo + hi) / 2);
+    merge_sort(a, lo, mid, depth + 1);
+    merge_sort(a, mid, hi, depth + 1);
+    volume max(40, 100 - depth * 15);
+    merge(a, lo, mid, hi);
+    return 0;
+}
+
+track sort_live {
+    instrument saw;
+    merge_sort(tune, 0, len(tune), 0);
+    volume 100;
+    instrument sine;
+    chord [tune[0], tune[4], tune[7]] for 3 beats;
+}
+
+say "before:", tune;
+play sort_live to "merge_sort.wav";
+say "after: ", tune;
